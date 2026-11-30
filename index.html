@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>El gran reto - Edición España</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Roboto:wght@400;700;900&display=swap" rel="stylesheet">
-    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
     <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <script>
         window.MathJax = {
@@ -26,11 +25,13 @@
             background: linear-gradient(135deg, #F5F7FA 0%, #E0E5EC 100%);
             color: #333333;
             display: flex;
-            justify-content: center;
+            flex-direction: column;
+            justify-content: flex-start;
             align-items: center;
             min-height: 100vh;
             margin: 0;
             padding: 20px;
+            gap: 20px;
             box-sizing: border-box;
             overflow-y: auto;
         }
@@ -43,6 +44,7 @@
             padding: 30px;
             width: 100%;
             max-width: 1000px;
+            flex: 1 1 0%;
             text-align: center;
             display: flex;
             flex-direction: column;
@@ -93,6 +95,118 @@
         }
         .json-loader-section.hidden { opacity: 0; max-height: 0; padding-top: 0; padding-bottom: 0; margin-bottom: 0; border-width: 0; }
 
+        .app-layout {
+            display: flex;
+            gap: 20px;
+            width: 100%;
+            max-width: 1200px;
+            align-items: flex-start;
+            justify-content: center;
+            box-sizing: border-box;
+        }
+
+        .local-json-section, .prompt-tools-section {
+            background-color: rgba(240, 240, 245, 0.8);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        .data-panel {
+            flex: 0 0 340px;
+            max-width: 380px;
+            background-color: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(5px);
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.05);
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .data-panel h2 {
+            font-family: 'Roboto', sans-serif;
+            font-size: 1.6em;
+            margin: 0 0 5px 0;
+            color: #1A5276;
+        }
+        .data-panel-description {
+            margin: 0 0 15px 0;
+            color: #4A4A4A;
+            font-size: 0.95em;
+        }
+        .local-json-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            align-items: center;
+        }
+        .prompt-tools-section {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .prompt-tools-panel {
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .json-file-input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+            width: 0;
+            height: 0;
+        }
+        .local-file-status {
+            width: 100%;
+            text-align: center;
+            font-size: 0.9em;
+            color: #4A4A4A;
+            margin: 0;
+        }
+        .prompt-textarea, .json-output-textarea {
+            width: 100%;
+            min-height: 180px;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #B0BEC5;
+            background-color: #FFFFFF;
+            color: #2C3E50;
+            font-size: 0.95em;
+            box-sizing: border-box;
+            resize: vertical;
+        }
+        .prompt-textarea {
+            font-family: 'Roboto Mono', 'Courier New', monospace;
+            min-height: 220px;
+        }
+        .prompt-textarea[readonly] {
+            background-color: #F8FBFF;
+        }
+        .prompt-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .secondary-button {
+            background: linear-gradient(145deg, #5D6D7E, #85929E);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 18px;
+            font-size: 0.95em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(93, 109, 126, 0.25);
+        }
+        .secondary-button:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(93, 109, 126, 0.3); }
+        .prompt-note {
+            margin: 0;
+            font-size: 0.9em;
+            color: #4A4A4A;
+        }
+
         .json-input {
             width: 100%;
             padding: 10px;
@@ -117,6 +231,7 @@
         .status-message { margin-top: 10px; font-size: 0.9em; padding: 8px; border-radius: 8px; }
         .status-success { background-color: rgba(46, 204, 113, 0.15); color: #1D8348; border: 1px solid #2ECC71; }
         .status-error { background-color: rgba(231, 76, 60, 0.15); color: #B03A2E; border: 1px solid #E74C3C; }
+        .status-info { background-color: rgba(52, 152, 219, 0.18); color: #1F618D; border: 1px solid #3498DB; }
         
         .instructions-link {
             margin-top: 15px;
@@ -346,9 +461,16 @@
         @media (max-width: 768px) {
             .language-selector { top: 10px; right: 10px; }
             .lang-button { padding: 7px 11px; font-size: 0.85em; }
-            .footer { padding: 10px 15px; font-size: 0.85em; }
+            /* En el móvil, el pie y los idiomas van con la página y no flotan sobre el juego. */
+            .language-selector { position: absolute; }
+            .footer { position: static; margin: 0 -20px -20px; align-self: stretch; padding: 10px 15px; font-size: 0.85em; }
             .footer-links { gap: 10px; }
-            body { padding-bottom: 60px; }
+            body { padding-bottom: 20px; }
+            .prize-ladder { box-sizing: border-box; }
+            .app-layout { flex-direction: column; }
+            .data-panel, .game-container { width: 100%; max-width: 100%; box-sizing: border-box; }
+            .data-panel { order: -1; }
+            .prompt-actions { flex-direction: column; align-items: stretch; }
         }
     </style>
 </head>
@@ -358,22 +480,52 @@
         <button id="langES" class="lang-button active">ES</button>
     </div>
 
-    <div class="game-container">
-        <h1 data-i18n="title">El gran reto</h1>
+    <div class="app-layout">
+        <aside class="data-panel">
+            <h2 data-i18n="dataPanelTitle">Gestión de preguntas</h2>
+            <p class="data-panel-description" data-i18n="dataPanelSubtitle">Prepara las preguntas antes de iniciar el juego.</p>
 
-        <div id="topicInfo" class="topic-info" style="display: none;">
-            <div class="topic-title" data-i18n="topic">Tema:</div>
-            <div id="topicContent" class="topic-content"></div>
-        </div>
+            <div id="jsonLoaderSection" class="json-loader-section">
+                <input type="text" id="jsonUrlInput" class="json-input" data-i18n-placeholder="loadQuestionsPlaceholder">
+                <button id="loadJsonButton" class="load-json-button" data-i18n="loadQuestions">Cargar preguntas</button>
+                <div id="statusMessage" class="status-message" style="display: none;"></div>
+                <p id="instructionsLinkMessage" class="instructions-link" style="display: none;"></p>
+            </div>
 
-        <div id="jsonLoaderSection" class="json-loader-section">
-            <input type="text" id="jsonUrlInput" class="json-input" data-i18n-placeholder="loadQuestionsPlaceholder">
-            <button id="loadJsonButton" class="load-json-button" data-i18n="loadQuestions">Cargar preguntas</button>
-            <div id="statusMessage" class="status-message" style="display: none;"></div>
-            <p id="instructionsLinkMessage" class="instructions-link" style="display: none;"></p>
-        </div>
+            <div id="localJsonSection" class="local-json-section">
+                <input type="file" id="jsonFileInput" class="json-file-input" accept="application/json">
+                <button id="chooseJsonFileButton" type="button" class="load-json-button" data-i18n="selectLocalFile">Cargar JSON local</button>
+                <button id="saveJsonButton" type="button" class="load-json-button" data-i18n="saveQuestions" disabled>Guardar preguntas</button>
+                <p id="localFileStatus" class="local-file-status" style="display: none;"></p>
+            </div>
 
-        <img id="gameLogoImage" src="https://placehold.co/250x120/F5F7FA/D35400?text=%C2%BFT%C3%BA%3F&font=roboto" alt="Millonario Logo" class="game-image" onerror="this.onerror=null;this.src='https://placehold.co/250x120/EEEEEE/333333?text=Logo+Juego';">
+            <div class="prompt-tools-section">
+                <button id="togglePromptButton" type="button" class="load-json-button" data-i18n="promptToolsButton">Generar preguntas con IA</button>
+                <div id="promptToolsPanel" class="prompt-tools-panel">
+                    <p class="prompt-note" data-i18n="promptNote">Usa este prompt para crear un JSON compatible.</p>
+                    <textarea id="promptTextarea" class="prompt-textarea" readonly></textarea>
+                    <div class="prompt-actions">
+                        <button id="copyPromptButton" type="button" class="secondary-button" data-i18n="copyPrompt">Copiar prompt</button>
+                        <button id="openChatGPTButton" type="button" class="secondary-button" data-i18n="openChatGPT">Abrir en ChatGPT</button>
+                    </div>
+                    <textarea id="generatedJsonTextarea" class="json-output-textarea" data-i18n-placeholder="generatedJsonPlaceholder" placeholder="Pega aquí el JSON que te devuelva la IA..."></textarea>
+                    <div class="prompt-actions">
+                        <button id="loadGeneratedJsonButton" type="button" class="secondary-button" data-i18n="loadGeneratedJson">Cargar en el juego</button>
+                        <button id="downloadGeneratedJsonButton" type="button" class="secondary-button" data-i18n="downloadGeneratedJson">Guardar JSON local</button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <div class="game-container">
+            <h1 data-i18n="title">El gran reto</h1>
+
+            <div id="topicInfo" class="topic-info" style="display: none;">
+                <div class="topic-title" data-i18n="topic">Tema:</div>
+                <div id="topicContent" class="topic-content"></div>
+            </div>
+
+            <img id="gameLogoImage" src="https://placehold.co/250x120/F5F7FA/D35400?text=%C2%BFT%C3%BA%3F&font=roboto" alt="Millonario Logo" class="game-image" onerror="this.onerror=null;this.src='https://placehold.co/250x120/EEEEEE/333333?text=Logo+Juego';">
 
         <div class="game-area-with-ladder">
             <div class="main-game-content">
@@ -411,10 +563,11 @@
                 </div>
         </div>
 
-        <div class="control-buttons">
-            <button id="nextQuestionButton" class="control-button" style="display: none;" data-i18n="nextQuestion">Siguiente pregunta</button>
-            <button id="restartGameButton" class="control-button" style="display: none;" data-i18n="restartGame">Reiniciar juego</button>
-            <button id="startGameButton" class="control-button" disabled data-i18n="startGame">Empezar juego</button>
+            <div class="control-buttons">
+                <button id="nextQuestionButton" class="control-button" style="display: none;" data-i18n="nextQuestion">Siguiente pregunta</button>
+                <button id="restartGameButton" class="control-button" style="display: none;" data-i18n="restartGame">Reiniciar juego</button>
+                <button id="startGameButton" class="control-button" disabled data-i18n="startGame">Empezar juego</button>
+            </div>
         </div>
     </div>
 
@@ -457,6 +610,30 @@
                 topic: "Tema:",
                 loadQuestionsPlaceholder: "Introduce la URL del archivo JSON con las preguntas...",
                 loadQuestions: "Cargar preguntas",
+                selectLocalFile: "Cargar JSON local",
+                localFileSelected: "Archivo seleccionado: {filename}",
+                localQuestionsLoaded: "Archivo local '{filename}' cargado correctamente ({count} preguntas).",
+                fileLoadError: "No se pudo leer el archivo local.",
+                saveQuestions: "Guardar preguntas",
+                questionsSaved: "Descarga iniciada: {filename}",
+                noQuestionsToSave: "Carga preguntas antes de guardarlas.",
+                dataPanelTitle: "Gestión de preguntas",
+                dataPanelSubtitle: "Prepara las preguntas antes de iniciar el juego.",
+                promptToolsButton: "Generar preguntas con IA",
+                promptToolsHide: "Ocultar herramientas IA",
+                promptNote: "Usa este prompt para pedir a tu IA 60 preguntas compatibles con el juego.",
+                copyPrompt: "Copiar prompt",
+                openChatGPT: "Abrir en ChatGPT",
+                promptCopied: "Prompt copiado al portapapeles.",
+                promptCopyFailed: "No se pudo copiar el prompt.",
+                chatgptOpenHint: "Si ChatGPT no se abre automáticamente, pégalo manualmente.",
+                chatgptPopupBlocked: "El navegador bloqueó la ventana de ChatGPT. Ábrela manualmente y pega el prompt.",
+                generatedJsonPlaceholder: "Pega aquí el JSON generado por la IA...",
+                loadGeneratedJson: "Cargar en el juego",
+                downloadGeneratedJson: "Guardar JSON local",
+                noGeneratedJson: "Pega primero el JSON generado por la IA.",
+                manualJsonLoaded: "JSON pegado cargado correctamente ({count} preguntas).",
+                generatedJsonSaved: "JSON descargado como {filename}.",
                 loadingQuestions: "Cargando preguntas...",
                 questionsLoaded: "¡Preguntas cargadas correctamente!",
                 questionsAvailable: "preguntas disponibles en total.",
@@ -487,7 +664,7 @@
                 start: "Empezar",
                 correct: "¡Correcto!",
                 youGotIt: "¡Has acertado,",
-                currentPrize: "! Has ganado {amount}.",
+                currentPrize: "Has ganado {amount}.",
                 continue: "Continuar",
                 incorrect: "¡Incorrecto!",
                 correctAnswerWas: "La respuesta correcta era:",
@@ -524,6 +701,30 @@
                 topic: "Tema:",
                 loadQuestionsPlaceholder: "Introdueix la URL del JSON...",
                 loadQuestions: "Carregar preguntes",
+                selectLocalFile: "Carregar JSON local",
+                localFileSelected: "Fitxer seleccionat: {filename}",
+                localQuestionsLoaded: "Fitxer local '{filename}' carregat correctament ({count} preguntes).",
+                fileLoadError: "No s'ha pogut llegir el fitxer local.",
+                saveQuestions: "Desar preguntes",
+                questionsSaved: "S'ha iniciat la descàrrega: {filename}",
+                noQuestionsToSave: "Carrega preguntes abans de desar-les.",
+                dataPanelTitle: "Gestió de preguntes",
+                dataPanelSubtitle: "Prepara les preguntes abans d'iniciar el joc.",
+                promptToolsButton: "Generar preguntes amb IA",
+                promptToolsHide: "Amagar eines IA",
+                promptNote: "Utilitza aquest prompt per demanar a la teva IA 60 preguntes compatibles amb el joc.",
+                copyPrompt: "Copiar prompt",
+                openChatGPT: "Obrir a ChatGPT",
+                promptCopied: "Prompt copiat al porta-retalls.",
+                promptCopyFailed: "No s'ha pogut copiar el prompt.",
+                chatgptOpenHint: "Si ChatGPT no s'obre automàticament, enganxa el prompt manualment.",
+                chatgptPopupBlocked: "El navegador ha blocat la finestra de ChatGPT. Obre-la manualment i enganxa el prompt.",
+                generatedJsonPlaceholder: "Enganxa aquí el JSON generat per la IA...",
+                loadGeneratedJson: "Carregar al joc",
+                downloadGeneratedJson: "Desar JSON local",
+                noGeneratedJson: "Enganxa primer el JSON generat per la IA.",
+                manualJsonLoaded: "JSON enganxat carregat correctament ({count} preguntes).",
+                generatedJsonSaved: "JSON descarregat com {filename}.",
                 loadingQuestions: "Carregant...",
                 questionsLoaded: "Preguntes carregades!",
                 questionsAvailable: "preguntes disponibles en total.",
@@ -554,7 +755,7 @@
                 start: "Començar",
                 correct: "Correcte!",
                 youGotIt: "Has encertat,",
-                currentPrize: "! Has guanyat {amount}.",
+                currentPrize: "Has guanyat {amount}.",
                 continue: "Continuar",
                 incorrect: "Incorrecte!",
                 correctAnswerWas: "La resposta correcta era:",
@@ -587,6 +788,75 @@
                 footer: { lab: "Lab. Apps Educatives", based: "Basat en", author: "J.J. de Haro", license: "CC BY-SA" }
             }
         };
+        const AI_PROMPT = `### Paso 1 – preguntar al usuario
+
+Antes de generar nada, **pregunta al usuario el tema** sobre el que quiere las preguntas.  
+Ejemplo:  
+> ¿Sobre qué tema quieres que genere las preguntas tipo test? (Ejemplo: cinemática, derivadas, genética…)
+
+### Paso 2 – generar el JSON cuando el usuario dé el tema
+
+#### Estructura requerida
+
+\`\`\`json
+{
+  "tema": "Nombre del tema de las preguntas",
+  "preguntas": [
+    {
+      "question": "Texto de la pregunta",
+      "options": {
+        "A": "Primera opción",
+        "B": "Segunda opción",
+        "C": "Tercera opción",
+        "D": "Cuarta opción"
+      },
+      "correct": "A",
+      "difficulty": "easy"
+    }
+  ]
+}
+\`\`\`
+
+#### Especificaciones obligatorias
+
+1. **\`tema\`** refleja exactamente el tema indicado.
+2. **\`preguntas\`** contiene **60 preguntas** en un único archivo:  
+   - 12 \`easy\`  
+   - 12 \`medium\`  
+   - 12 \`hard\`  
+   - 12 \`very-hard\`  
+   - 12 \`expert\`
+3. Para cada pregunta:  
+   - \`question\`: enunciado claro y directo.  
+   - \`options\`: cuatro claves \`A\`, \`B\`, \`C\`, \`D\` con respuestas distintas.  
+   - \`correct\`: letra única (\`A\`, \`B\`, \`C\` o \`D\`) distribuida al azar y de forma equilibrada en todo el conjunto.  
+   - \`difficulty\`: uno de los cinco niveles indicados.
+
+#### Criterios por dificultad
+
+- **easy**: definiciones o cálculos directos.  
+- **medium**: interpretación o aplicación básica.  
+- **hard**: relaciones técnicas o fórmulas con contexto.  
+- **very-hard**: uso riguroso de fórmulas o propiedades menos habituales.  
+- **expert**: formulaciones específicas, combinadas o contraejemplos.
+
+#### Formato adicional
+
+- Emplea **LaTeX** en \`$…$\` o \`$$…$$\` para fórmulas.  
+- Usa unidades SI correctas (\`$m/s^2$\`, \`$kg·m/s$\`, \`$N·m$\`, etc.).  
+- Varía los enunciados:  
+  - ¿Cuál es…?  
+  - ¿Qué se entiende por…?  
+  - ¿Cómo se calcula…?  
+  - ¿Cuál de las siguientes afirmaciones es falsa?
+
+#### Validaciones obligatorias
+
+- No repitas preguntas ni opciones textualmente.  
+- Solo una opción correcta por pregunta.  
+- Distribuye aleatoriamente la respuesta correcta entre A, B, C y D.  
+- Entrega **todo el JSON en una sola respuesta**, sin fragmentar.  
+- **No incluyas comentarios** dentro del JSON; cualquier texto que empiece con \`//\`, \`#\` o \`/*\` lo invalidaría.`;
         let currentLanguage = 'es';
 
         // --- DOM Elements ---
@@ -617,6 +887,18 @@
         const submitPlayerNameButton = document.getElementById('submitPlayerNameButton');
         const currentQuestionLevelEl = document.getElementById('currentQuestionLevel'); 
         const instructionsLinkMessageEl = document.getElementById('instructionsLinkMessage');
+        const jsonFileInput = document.getElementById('jsonFileInput');
+        const chooseJsonFileButton = document.getElementById('chooseJsonFileButton');
+        const saveJsonButton = document.getElementById('saveJsonButton');
+        const localFileStatusEl = document.getElementById('localFileStatus');
+        const togglePromptButton = document.getElementById('togglePromptButton');
+        const promptToolsPanel = document.getElementById('promptToolsPanel');
+        const promptTextarea = document.getElementById('promptTextarea');
+        const copyPromptButton = document.getElementById('copyPromptButton');
+        const openChatGPTButton = document.getElementById('openChatGPTButton');
+        const generatedJsonTextarea = document.getElementById('generatedJsonTextarea');
+        const loadGeneratedJsonButton = document.getElementById('loadGeneratedJsonButton');
+        const downloadGeneratedJsonButton = document.getElementById('downloadGeneratedJsonButton');
 
 
         // --- Game Configuration (Spain Format) ---
@@ -653,6 +935,11 @@
         let hasPlayerNameBeenSet = false;
         let jsonSuccessfullyLoaded = false;
         let playedQuestionsThisSession = new Set(); 
+        let lastLoadedFileName = 'preguntas.json';
+        let lastSerializedJson = '';
+        let localFileStatusMessageKey = '';
+        let localFileStatusReplacements = {};
+        let promptPanelVisible = false;
 
         // --- Language and Translation Functions ---
         function t(key, replacements = {}) {
@@ -714,6 +1001,18 @@
                  if (instructionsLinkMessageEl) instructionsLinkMessageEl.style.display = 'none';
             }
 
+            if (localFileStatusEl && localFileStatusEl.style.display !== 'none' && localFileStatusMessageKey) {
+                localFileStatusEl.textContent = t_fn(localFileStatusMessageKey, localFileStatusReplacements);
+            }
+
+            if (promptTextarea) {
+                promptTextarea.value = AI_PROMPT;
+            }
+            updatePromptButtonText();
+            if (promptToolsPanel) {
+                promptToolsPanel.style.display = promptPanelVisible ? 'flex' : 'none';
+            }
+
 
             document.title = t_fn('title'); 
 
@@ -758,6 +1057,48 @@
             if (activeBtn) activeBtn.classList.add('active');
         }
 
+        function updatePromptButtonText() {
+            if (!togglePromptButton) return;
+            togglePromptButton.textContent = t(promptPanelVisible ? 'promptToolsHide' : 'promptToolsButton');
+        }
+
+        function setPromptPanelVisibility(visible) {
+            promptPanelVisible = !!visible;
+            if (promptToolsPanel) {
+                promptToolsPanel.style.display = promptPanelVisible ? 'flex' : 'none';
+            }
+            updatePromptButtonText();
+        }
+
+        async function copyPromptToClipboard() {
+            if (!promptTextarea) return false;
+            const text = AI_PROMPT;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                try {
+                    await navigator.clipboard.writeText(text);
+                    return true;
+                } catch (clipboardError) {
+                    console.warn('navigator.clipboard failed:', clipboardError);
+                }
+            }
+            try {
+                const wasReadOnly = promptTextarea.hasAttribute('readonly');
+                if (wasReadOnly) promptTextarea.removeAttribute('readonly');
+                promptTextarea.focus();
+                promptTextarea.select();
+                const success = document.execCommand('copy');
+                window.getSelection().removeAllRanges();
+                if (wasReadOnly) {
+                    promptTextarea.setAttribute('readonly', '');
+                    promptTextarea.readOnly = true;
+                }
+                return success;
+            } catch (fallbackError) {
+                console.error('Fallback clipboard failed:', fallbackError);
+                return false;
+            }
+        }
+
         function changeLanguage(lang) {
             currentLanguage = lang;
             localStorage.setItem('gameLanguage', lang); 
@@ -787,7 +1128,13 @@
         }
 
         function showStatus(messageKey, type, replacements = {}) {
-            statusMessageEl.textContent = t(messageKey, replacements);
+            let message = t(messageKey, replacements);
+            if (messageKey === 'error' && replacements.message) {
+                message = `${message} ${replacements.message}`;
+            } else if (message === messageKey && replacements.message) {
+                message = replacements.message;
+            }
+            statusMessageEl.textContent = message;
             statusMessageEl.className = `status-message status-${type}`;
             statusMessageEl.style.display = 'block';
         }
@@ -799,10 +1146,172 @@
             }
         }
 
+        function deriveFileNameFromSource(sourceName = '') {
+            const trimmed = `${sourceName}`.trim();
+            if (!trimmed) return 'preguntas.json';
+            try {
+                const parsed = new URL(trimmed);
+                const candidate = parsed.pathname.split('/').filter(Boolean).pop();
+                if (candidate) {
+                    return candidate.includes('.') ? candidate : `${candidate}.json`;
+                }
+            } catch (_) {
+                const parts = trimmed.split(/[\\/]/);
+                const candidate = parts[parts.length - 1];
+                if (candidate) {
+                    return candidate.includes('.') ? candidate : `${candidate}.json`;
+                }
+            }
+            return 'preguntas.json';
+        }
+
+        function sanitizeJsonInput(rawText) {
+            if (typeof rawText !== 'string') return '';
+            let text = rawText.trim().replace(/^\uFEFF/, '');
+            if (text.startsWith('```')) {
+                const fencedMatch = text.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
+                if (fencedMatch) {
+                    text = fencedMatch[1].trim();
+                }
+            }
+            const firstBrace = text.indexOf('{');
+            const lastBrace = text.lastIndexOf('}');
+            if (firstBrace !== -1 && lastBrace !== -1 && firstBrace < lastBrace) {
+                text = text.slice(firstBrace, lastBrace + 1).trim();
+            }
+            return text;
+        }
+
+        function parseAndValidateQuestionSet(rawText) {
+            const sanitized = sanitizeJsonInput(rawText);
+            let data;
+            try {
+                data = JSON.parse(sanitized);
+            } catch (parseError) {
+                throw new Error(t('jsonInvalid'));
+            }
+
+            if (!data.tema || !Array.isArray(data.preguntas) || data.preguntas.length === 0) {
+                throw new Error(t('jsonStructureError'));
+            }
+            for (const q of data.preguntas) {
+                if (!q.question || !q.options || !q.options.A || !q.options.B || !q.options.C || !q.options.D || !q.correct || !q.difficulty) {
+                    throw new Error(t('jsonStructureError') + " (Falta info en alguna pregunta)");
+                }
+            }
+            return data;
+        }
+
+        function buildSerializableQuestionSet() {
+            return {
+                tema: questionsTopic,
+                preguntas: allQuestionsLoaded.map(({ originalIndex, ...rest }) => ({
+                    ...rest,
+                    options: { ...(rest.options || {}) }
+                }))
+            };
+        }
+
+        function applyLoadedQuestions(rawText, { statusKey = 'questionsLoaded', statusReplacements = {}, fileName = '', sourceName = '' } = {}) {
+            const data = parseAndValidateQuestionSet(rawText);
+
+            allQuestionsLoaded = data.preguntas.map((q, index) => ({ ...q, originalIndex: index }));
+            questionsTopic = data.tema;
+            jsonSuccessfullyLoaded = true;
+            playedQuestionsThisSession.clear();
+
+            topicContentEl.textContent = questionsTopic;
+            topicInfoEl.style.display = 'block';
+
+            const replacements = { ...statusReplacements };
+            if (!('count' in replacements)) {
+                replacements.count = allQuestionsLoaded.length;
+            }
+            showStatus(statusKey, 'success', replacements);
+
+            startGameButton.disabled = false;
+            questionTextEl.textContent = t('clickStart');
+            if (currentQuestionLevelEl) currentQuestionLevelEl.style.display = 'none';
+            jsonLoaderSection.classList.add('hidden');
+            if (instructionsLinkMessageEl) instructionsLinkMessageEl.style.display = 'none';
+
+            lastLoadedFileName = deriveFileNameFromSource(fileName || sourceName);
+            lastSerializedJson = JSON.stringify(buildSerializableQuestionSet(), null, 2);
+
+            resetFullGameState();
+
+            if (saveJsonButton) {
+                saveJsonButton.disabled = false;
+            }
+
+            if (generatedJsonTextarea) {
+                generatedJsonTextarea.value = lastSerializedJson;
+            }
+
+            return true;
+        }
+
+        function loadQuestionsFromFile(file) {
+            if (!file) return;
+            if (localFileStatusEl) {
+                localFileStatusMessageKey = 'localFileSelected';
+                localFileStatusReplacements = { filename: file.name };
+                localFileStatusEl.textContent = t(localFileStatusMessageKey, localFileStatusReplacements);
+                localFileStatusEl.style.display = 'block';
+            }
+            showStatus('loadingQuestions', 'info');
+            jsonSuccessfullyLoaded = false;
+            startGameButton.disabled = true;
+
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    applyLoadedQuestions(reader.result, {
+                        statusKey: 'localQuestionsLoaded',
+                        statusReplacements: { filename: file.name },
+                        fileName: file.name,
+                        sourceName: file.name
+                    });
+                    if (localFileStatusEl) {
+                        localFileStatusMessageKey = 'localQuestionsLoaded';
+                        localFileStatusReplacements = { filename: file.name, count: allQuestionsLoaded.length };
+                        localFileStatusEl.textContent = t(localFileStatusMessageKey, localFileStatusReplacements);
+                        localFileStatusEl.style.display = 'block';
+                    }
+                } catch (error) {
+                    console.error('Error parsing local file:', error);
+                    jsonSuccessfullyLoaded = false;
+                    startGameButton.disabled = true;
+                    if (saveJsonButton) saveJsonButton.disabled = true;
+                    localFileStatusMessageKey = '';
+                    localFileStatusReplacements = {};
+                    if (localFileStatusEl) {
+                        localFileStatusEl.textContent = error.message;
+                        localFileStatusEl.style.display = 'block';
+                    }
+                    showStatus('error', 'error', { message: error.message });
+                }
+            };
+            reader.onerror = () => {
+                console.error('Error reading local file:', reader.error);
+                jsonSuccessfullyLoaded = false;
+                startGameButton.disabled = true;
+                if (saveJsonButton) saveJsonButton.disabled = true;
+                localFileStatusMessageKey = 'fileLoadError';
+                localFileStatusReplacements = {};
+                if (localFileStatusEl) {
+                    localFileStatusEl.textContent = t('fileLoadError');
+                    localFileStatusEl.style.display = 'block';
+                }
+                showStatus('fileLoadError', 'error');
+            };
+            reader.readAsText(file);
+        }
+
         async function loadQuestionsFromUrl(url) {
             showStatus('loadingQuestions', 'info');
             jsonLoaderSection.classList.remove('hidden');
-            if (instructionsLinkMessageEl) instructionsLinkMessageEl.style.display = 'block'; // Keep visible during loading attempt
+            if (instructionsLinkMessageEl) instructionsLinkMessageEl.style.display = 'block';
             jsonSuccessfullyLoaded = false;
             startGameButton.disabled = true;
 
@@ -810,44 +1319,30 @@
                 const response = await fetch(url);
                 if (!response.ok) throw new Error(`${t('fetchError')} (HTTP ${response.status})`);
                 const rawText = await response.text();
-                let data;
-                try { data = JSON.parse(rawText); }
-                catch (parseError) { throw new Error(t('jsonInvalid')); }
-
-                if (!data.tema || !Array.isArray(data.preguntas) || data.preguntas.length === 0) {
-                    throw new Error(t('jsonStructureError'));
+                applyLoadedQuestions(rawText, {
+                    statusKey: 'questionsLoaded',
+                    fileName: url,
+                    sourceName: url
+                });
+                localFileStatusMessageKey = '';
+                localFileStatusReplacements = {};
+                if (localFileStatusEl) {
+                    localFileStatusEl.style.display = 'none';
+                    localFileStatusEl.textContent = '';
                 }
-                for (const q of data.preguntas) {
-                    if (!q.question || !q.options || !q.options.A || !q.options.B || !q.options.C || !q.options.D || !q.correct || !q.difficulty) {
-                        throw new Error(t('jsonStructureError') + " (Falta info en alguna pregunta)");
-                    }
-                }
-
-                allQuestionsLoaded = data.preguntas.map((q, index) => ({ ...q, originalIndex: index })); 
-                questionsTopic = data.tema;
-                jsonSuccessfullyLoaded = true;
-                playedQuestionsThisSession.clear(); 
-
-                topicContentEl.textContent = questionsTopic;
-                topicInfoEl.style.display = 'block';
-                showStatus('questionsLoaded', 'success', { count: allQuestionsLoaded.length });
-                startGameButton.disabled = false;
-                questionTextEl.textContent = t('clickStart');
-                if(currentQuestionLevelEl) currentQuestionLevelEl.style.display = 'none'; 
-                jsonLoaderSection.classList.add('hidden');
-                if (instructionsLinkMessageEl) instructionsLinkMessageEl.style.display = 'none'; // Hide on success
-                resetFullGameState(); 
                 return true;
-
             } catch (error) {
                 console.error('Error loading questions:', error);
                 showStatus('error', 'error', { message: error.message });
                 jsonSuccessfullyLoaded = false;
                 startGameButton.disabled = true;
                 jsonLoaderSection.classList.remove('hidden');
-                 if (instructionsLinkMessageEl) { // Ensure it's visible on error
+                if (instructionsLinkMessageEl) {
                     instructionsLinkMessageEl.innerHTML = `${t('instructionsText')} <a href="https://github.com/jjdeharo/millonario/blob/main/README.md" target="_blank">${t('instructionsLinkText')}</a>`;
                     instructionsLinkMessageEl.style.display = 'block';
+                }
+                if (saveJsonButton) {
+                    saveJsonButton.disabled = true;
                 }
                 return false;
             }
@@ -1114,6 +1609,9 @@
             nextQuestionButton.style.display = 'none';
             walkAwayButton.style.display = 'none';
             if(currentQuestionLevelEl) currentQuestionLevelEl.style.display = 'none';
+            if (saveJsonButton) {
+                saveJsonButton.disabled = !jsonSuccessfullyLoaded;
+            }
             
             optionButtons.forEach(button => {
                 const prefix = button.dataset.optionPrefix;
@@ -1277,6 +1775,138 @@
             loadQuestionsFromUrl(url);
         });
 
+        if (togglePromptButton) {
+            togglePromptButton.addEventListener('click', () => {
+                setPromptPanelVisibility(!promptPanelVisible);
+            });
+        }
+
+        if (copyPromptButton) {
+            copyPromptButton.addEventListener('click', async () => {
+                const copied = await copyPromptToClipboard();
+                if (copied) showStatus('promptCopied', 'success');
+                else showStatus('promptCopyFailed', 'error');
+            });
+        }
+
+        if (openChatGPTButton) {
+            openChatGPTButton.addEventListener('click', async () => {
+                const copied = await copyPromptToClipboard();
+                if (copied) showStatus('promptCopied', 'success');
+                else showStatus('promptCopyFailed', 'error');
+
+                const chatUrl = `https://chatgpt.com/?q=${encodeURIComponent(AI_PROMPT)}`;
+                const newWindow = window.open(chatUrl, '_blank', 'noopener');
+                if (!newWindow || newWindow.closed) {
+                    showStatus('chatgptPopupBlocked', 'error');
+                } else {
+                    showStatus('chatgptOpenHint', 'info');
+                }
+            });
+        }
+
+        if (loadGeneratedJsonButton) {
+            loadGeneratedJsonButton.addEventListener('click', () => {
+                const raw = ((generatedJsonTextarea && generatedJsonTextarea.value) || '').trim();
+                if (!raw) {
+                    showStatus('noGeneratedJson', 'error');
+                    return;
+                }
+                try {
+                    applyLoadedQuestions(raw, {
+                        statusKey: 'manualJsonLoaded',
+                        fileName: 'ia-manual.json',
+                        sourceName: 'ia-manual.json'
+                    });
+                    localFileStatusMessageKey = '';
+                    localFileStatusReplacements = {};
+                    if (localFileStatusEl) {
+                        localFileStatusEl.style.display = 'none';
+                        localFileStatusEl.textContent = '';
+                    }
+                } catch (error) {
+                    console.error('Error loading pasted JSON:', error);
+                    showStatus('error', 'error', { message: error.message });
+                }
+            });
+        }
+
+        if (downloadGeneratedJsonButton) {
+            downloadGeneratedJsonButton.addEventListener('click', () => {
+                const raw = ((generatedJsonTextarea && generatedJsonTextarea.value) || '').trim();
+                if (!raw) {
+                    showStatus('noGeneratedJson', 'error');
+                    return;
+                }
+                try {
+                    const data = parseAndValidateQuestionSet(raw);
+                    const jsonString = JSON.stringify(data, null, 2);
+                    const tema = typeof data.tema === 'string' ? data.tema.trim() : '';
+                    const slug = tema
+                        .toLowerCase()
+                        .normalize('NFD')
+                        .replace(/[\u0300-\u036f]/g, '')
+                        .replace(/[^a-z0-9]+/g, '-')
+                        .replace(/(^-|-$)/g, '');
+                    const downloadName = slug ? `${slug}.json` : 'preguntas.json';
+                    const blob = new Blob([jsonString], { type: 'application/json' });
+                    const downloadUrl = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = downloadUrl;
+                    link.download = downloadName;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    setTimeout(() => URL.revokeObjectURL(downloadUrl), 0);
+                    showStatus('generatedJsonSaved', 'success', { filename: downloadName });
+                } catch (error) {
+                    console.error('Error validating generated JSON:', error);
+                    showStatus('error', 'error', { message: error.message });
+                }
+            });
+        }
+
+        if (chooseJsonFileButton) {
+            chooseJsonFileButton.addEventListener('click', () => {
+                if (jsonFileInput) {
+                    jsonFileInput.click();
+                }
+            });
+        }
+
+        if (jsonFileInput) {
+            jsonFileInput.addEventListener('change', (event) => {
+                const file = event.target.files && event.target.files[0];
+                if (file) {
+                    loadQuestionsFromFile(file);
+                }
+                event.target.value = '';
+            });
+        }
+
+        if (saveJsonButton) {
+            saveJsonButton.addEventListener('click', () => {
+                if (!jsonSuccessfullyLoaded || allQuestionsLoaded.length === 0) {
+                    showStatus('noQuestionsToSave', 'error');
+                    return;
+                }
+                const payload = buildSerializableQuestionSet();
+                const jsonString = JSON.stringify(payload, null, 2);
+                lastSerializedJson = jsonString;
+                const downloadName = deriveFileNameFromSource(lastLoadedFileName);
+                const blob = new Blob([jsonString], { type: 'application/json' });
+                const downloadUrl = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = downloadUrl;
+                link.download = downloadName;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                setTimeout(() => URL.revokeObjectURL(downloadUrl), 0);
+                showStatus('questionsSaved', 'success', { filename: downloadName });
+            });
+        }
+
         document.getElementById('langCA').addEventListener('click', () => changeLanguage('ca'));
         document.getElementById('langES').addEventListener('click', () => changeLanguage('es'));
 
@@ -1290,6 +1920,10 @@
 
         window.onload = function() {
             initializeLanguage(); 
+            setPromptPanelVisibility(false);
+            if (promptTextarea) {
+                promptTextarea.value = AI_PROMPT;
+            }
             generatePrizeLadder(); 
             checkUrlParameters(); 
 
